@@ -7,11 +7,28 @@ import {LoaderCircle} from "lucide-react"
 function App() {
 
   const [textInput, setTextInput] = useState("")
+  const [sourceLanguage, setSourceLanguage] = useState("")
   const [selectValue, setSelectValue] = useState("") 
   const [result, setResult] =  useState("")
   const [loading, setLoading] = useState(false)
+  const [errorMessage, setErrorMessage] = useState("");
 
   const handleTextTranslation = async ( )=> {
+    if (!textInput.trim()) {
+      setErrorMessage("Please enter some text to translate.");
+      return;
+    }
+
+    if (!sourceLanguage || !selectValue) {
+      setErrorMessage("Please select both languages.");
+      return;
+    }
+
+    if (sourceLanguage === selectValue) {
+      setErrorMessage("Please select two different languages.");
+      return;
+    }
+
     setLoading(true)
     try {
       const options = {
@@ -23,59 +40,171 @@ function App() {
     'Content-Type': 'application/json'
   },
   data: {
-    q: `${textInput}`,
-    source: 'en',
-    target: `${selectValue}`,
+    q: textInput,
+    source: sourceLanguage,
+    target: selectValue,
     format: 'text'
   }
 };
-      const response = await axios.request(options)
-      setLoading(false)
-      console.log(response?.data?.data?.translations?.[Number(0)]?.translatedText)
-      setResult(response?.data?.data?.translations?.[Number(0)]?.translatedText)
+      const response = await axios.request(options);
+      const translatedText =
+        response?.data?.data?.translations?.[0]?.translatedText;
+
+      if (!translatedText) {
+        throw new Error("Translation could not be generated.");
+      }
+
+      setResult(translatedText);
+
     } catch (error) {
-      setLoading(false)
-      console.log(error?.data)
+
+      console.log(error.response?.data || error.message);
+
+      setErrorMessage(
+        "Translation failed. Please check your API key and try again."
+      );
+
+    } finally {
+      setLoading(false);
     }
-  }
-console.log(textInput)
-console.log(selectValue)
+  };
   
   return (
-    <div className="h-screen w-screen bg-slate-200 flex items-center justify-center">
-      <div className='bg-slate-300 w-[70%]'>
-        <div className='flex items-center justify-center flex-col gap-y-5 text-3xl font-bold py-3'>
-          <h1>Text Translator</h1>
 
-          <div className='flex items-center justify-center flex-col gap-y-5'>
-            <textarea name='input-text' placeholder='Type here to translate...' className='bg-white h-30 w-[400px] border border-slate-800 outline-none
-          rounded-lg text-lg text-center py-5' onChange={(e) => setTextInput(e.target.value)} />
-            <textarea name='input-text' className='bg-white h-30 w-[400px] border border-slate-800 outline-none 
-          rounded-lg text-lg text-center py-5' value={result} readOnly/>
+    <div className="min-h-screen w-full flex items-center justify-center py-3">
+
+      <div className='flex items-center justify-center w-full'>
+
+        <div className='bg-slate-100 w-[90%] rounded-lg flex items-center justify-center flex-col gap-y-5 text-3xl font-bold'>
+
+          <h1 className='bg-purple-900 text-white w-full flex items-center justify-center rounded-t-lg p-3'>
+            Text Translator
+          </h1>
+
+          <div className='flex items-center justify-center flex-col py-3'>
+
+            <h3 className='text-xl'>
+              Break the language barrier
+            </h3>
+
+            <p className='text-sm text-gray-500'>
+              Enter your text and translate it into your preferred language
+            </p>
+
           </div>
 
-          <div className='flex items-center justify-center flex-row gap-2 text-lg font-normal'>
-            <label htmlFor='options'>Translate into: </label>
-            <select name='value' className='bg-white rounded-sm border border-slate-800 outline-none cursor-pointer
-             text-sm' onChange={(e) => setSelectValue(e.target.value)}>
-              <option value="select">Select</option>
+          {/* Language Selection */}
+
+          <div className='flex flex-col md:flex-row w-[90%] gap-y-3 md:gap-x-5 items-center'>
+
+            <label className='text-base whitespace-nowrap'>
+              From language
+            </label>
+
+            <select
+              className='bg-white rounded-lg border border-slate-800 outline-none cursor-pointer text-base w-full p-2'
+              value={sourceLanguage}
+              onChange={(e) => setSourceLanguage(e.target.value)}
+            >
+
+              <option value="">Select</option>
+              <option value="en">English</option>
               <option value="hi">Hindi</option>
               <option value="mr">Marathi</option>
               <option value="ur">Urdu</option>
               <option value="pa">Punjabi</option>
-              <option value="gu">Gujrati</option>
+              <option value="gu">Gujarati</option>
+
             </select>
+
+            <label className='text-base whitespace-nowrap'>
+              To language
+            </label>
+
+            <select
+              className='bg-white rounded-lg border border-slate-800 outline-none cursor-pointer text-base w-full p-2'
+              value={selectValue}
+              onChange={(e) => setSelectValue(e.target.value)}
+            >
+
+              <option value="">Select</option>
+              <option value="en">English</option>
+              <option value="hi">Hindi</option>
+              <option value="mr">Marathi</option>
+              <option value="ur">Urdu</option>
+              <option value="pa">Punjabi</option>
+              <option value="gu">Gujarati</option>
+
+            </select>
+
           </div>
-          <div className='py-6'>
-            <button className='bg-green-800 hover:bg-green-700 text-lg text-white font-normal w-[400px] rounded-lg py-1 
-            cursor-pointer flex items-center justify-center' onClick={handleTextTranslation}>
-              {
-                loading ? (<LoaderCircle className='animate-spin'/>) : "Translate"
-              }
-              </button>
+
+          {/* Input Text */}
+
+          <div className='bg-slate-200 w-[90%] p-3 rounded-lg'>
+
+            <label className='text-xl'>
+              Enter Your Text
+            </label>
+
+            <textarea
+              className='bg-white h-30 w-full border border-slate-800 outline-none rounded-lg text-base text-center py-5'
+              value={textInput}
+              onChange={(e) => setTextInput(e.target.value)}
+              placeholder='Type or paste here to translate...'
+            />
+
           </div>
+
+          {/* Translated Text */}
+
+          <div className='bg-slate-200 w-[90%] p-3 rounded-lg'>
+
+            <label className='text-xl'>
+              Translated Text
+            </label>
+
+            <textarea
+              className='bg-white h-30 w-full border border-slate-800 outline-none rounded-lg text-base text-center py-5'
+              value={result}
+              readOnly
+              placeholder='Your translated text will appear here...'
+            />
+
+          </div>
+
+          {/* Error Message */}
+
+          {errorMessage && (
+            <p className='text-red-600 text-sm font-normal'>
+              {errorMessage}
+            </p>
+          )}
+
+          {/* Translate Button */}
+
+          <div className='py-6 w-[90%]'>
+
+            <button
+              className='bg-green-800 hover:bg-green-700 text-lg text-white font-normal w-full rounded-lg py-2 cursor-pointer flex items-center justify-center'
+              onClick={handleTextTranslation}
+              disabled={loading}
+            >
+
+              {loading ? (
+                <LoaderCircle className='animate-spin' />
+              ) : (
+                "Translate"
+              )}
+
+            </button>
+
+          </div>
+
         </div>
+
       </div>
+
     </div>
   );
 }
