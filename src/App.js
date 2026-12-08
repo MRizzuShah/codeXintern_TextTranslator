@@ -1,74 +1,82 @@
-import logo from './logo.svg';
+
 import './App.css';
 import { useState } from 'react';
 import axios from 'axios';
-import {LoaderCircle} from "lucide-react"
+import { LoaderCircle } from "lucide-react";
 
 function App() {
 
-  const [textInput, setTextInput] = useState("")
-  const [sourceLanguage, setSourceLanguage] = useState("")
-  const [selectValue, setSelectValue] = useState("") 
-  const [result, setResult] =  useState("")
-  const [loading, setLoading] = useState(false)
+  const [textInput, setTextInput] = useState("");
+  const [sourceLanguage, setSourceLanguage] = useState("");
+  const [selectValue, setSelectValue] = useState("");
+  const [result, setResult] = useState("");
+  const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
-  const handleTextTranslation = async ( )=> {
-    if (!textInput.trim()) {
-      setErrorMessage("Please enter some text to translate.");
-      return;
-    }
-
-    if (!sourceLanguage || !selectValue) {
-      setErrorMessage("Please select both languages.");
-      return;
-    }
-
-    if (sourceLanguage === selectValue) {
-      setErrorMessage("Please select two different languages.");
-      return;
-    }
-
-    setLoading(true)
-    try {
-      const options = {
-  method: 'POST',
-  url: 'https://google-translator9.p.rapidapi.com/v2',
-  headers: {
-    'x-rapidapi-key': '67ccd4fd37msh5c6f6d0dd4c552fp150dacjsn3d404c186605',
-    'x-rapidapi-host': 'google-translator9.p.rapidapi.com',
-    'Content-Type': 'application/json'
-  },
-  data: {
-    q: textInput,
-    source: sourceLanguage,
-    target: selectValue,
-    format: 'text'
-  }
-};
-      const response = await axios.request(options);
-      const translatedText =
-        response?.data?.data?.translations?.[0]?.translatedText;
-
-      if (!translatedText) {
-        throw new Error("Translation could not be generated.");
-      }
-
-      setResult(translatedText);
-
-    } catch (error) {
-
-      console.log(error.response?.data || error.message);
-
-      setErrorMessage(
-        "Translation failed. Please check your API key and try again."
-      );
-
-    } finally {
-      setLoading(false);
-    }
-  };
   
+const handleTextTranslation = async () => {
+  setErrorMessage("");
+
+  if (!textInput.trim()) {
+    setErrorMessage("Please enter some text to translate.");
+    return;
+  }
+
+  if (!sourceLanguage || !selectValue) {
+    setErrorMessage("Please select both languages.");
+    return;
+  }
+
+  if (sourceLanguage === selectValue) {
+    setErrorMessage("Please select two different languages.");
+    return;
+  }
+
+  setLoading(true);
+
+  try {
+    const options = {
+      method: "POST",
+      url: "https://google-translator9.p.rapidapi.com/v2",
+      headers: {
+        "x-rapidapi-key": process.env.REACT_APP_RAPIDAPI_KEY,
+        "x-rapidapi-host": "google-translator9.p.rapidapi.com",
+        "Content-Type": "application/json"
+      },
+      data: {
+        q: textInput,
+        source: sourceLanguage,
+        target: selectValue,
+        format: "text"
+      }
+    };
+
+    const response = await axios.request(options);
+
+    const translatedText =
+      response?.data?.data?.translations?.[0]?.translatedText;
+
+    if (!translatedText) {
+      throw new Error("Translation could not be generated.");
+    }
+
+    setResult(translatedText);
+
+  } catch (error) {
+
+    setErrorMessage(
+      "Translation failed. Please check your API configuration."
+    );
+
+  }
+  
+  finally {
+    setLoading(false);
+  }
+
+};
+
+
   return (
 
     <div className="min-h-screen w-full flex items-center justify-center py-3">
@@ -201,13 +209,23 @@ function App() {
 
           </div>
 
-          {/* Developer Credit & Tech stack */}
-  <div className='w-full mt-auto border-t border-slate-300 p-3 flex flex-col items-center justify-center'>
-    <p className='text-lg text-slate-800 font-medium m-0'>
-      Developed by Shah Mohd. Ijhar
-    </p>
-    <p className='text-sm text-slate-600 font-normal m-0'>Built with JavaScript | React.js | Tailwind CSS | RapidAPI</p>
-  </div>
+          {/* Developer Credit & Tech Stack */}
+
+          <div className='w-full mt-auto border-t border-slate-300 p-3 flex flex-col items-center justify-center gap-1'>
+
+            <p className='text-lg text-slate-800 font-medium m-0'>
+              Developed by Shah Mohd. Ijhar
+            </p>
+
+            <p className='text-sm text-slate-600 font-normal m-0'>
+              Built with JavaScript | React.js | Tailwind CSS | RapidAPI
+            </p>
+
+            <p className='text-xs text-slate-400 font-normal m-0'>
+              © 2026 All Rights Reserved.
+            </p>
+
+          </div>
 
         </div>
 
